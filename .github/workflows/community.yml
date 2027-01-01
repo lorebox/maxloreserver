@@ -1,0 +1,148 @@
+name: Community packages
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to verify without publishing
+        type: choice
+        required: true
+        default: all
+        options: ["all", "linux-amd64", "linux-arm64", "darwin-arm64", "windows-amd64"]
+  pull_request:
+    paths-ignore: ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/**/*.md', 'releases/**']
+  push:
+    branches: [main]
+    tags: ['v*-maxloreserver.*']
+    paths-ignore: ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/**/*.md', 'releases/**']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: >-
+          ${{ fromJSON(
+            ((github.event_name == 'push' && github.ref_type == 'tag') ||
+             (github.event_name == 'workflow_dispatch' && inputs.platform == 'all'))
+            && '["linux-amd64","linux-arm64","darwin-arm64","windows-amd64"]'
+            || format('["{0}"]', inputs.platform || 'linux-amd64')
+          ) }}
+    runs-on: >-
+      ${{ fromJSON('{"linux-amd64":"ubuntu-24.04","linux-arm64":"ubuntu-24.04-arm","darwin-arm64":"macos-15","windows-amd64":"windows-2022"}')[matrix.target] }}
+    timeout-minutes: 120
+    env:
+      PYTHON: python
+      PYTHONUTF8: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Linux prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler lsof
+      - name: Install macOS prerequisites
+        if: runner.os == 'macOS'
+        run: |
+          brew install protobuf openssl@3
+          echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+      - name: Install Windows prerequisites
+        if: runner.os == 'Windows'
+        run: choco install protoc make -y
+      - name: Cache Cargo downloads for daily checks
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch')
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-${{ matrix.target }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: cargo-${{ matrix.target }}-
+      - run: rustup show
+      - name: Verify native package
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TARGET_PLATFORM: ${{ matrix.target }}
+        run: python tools/verify.py "$TARGET_PLATFORM" "$GITHUB_SHA"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.target }}
+          path: verified/
+          if-no-files-found: error
+
+  report:
+    needs: verify
+    if: always() && github.event_name == 'push' && github.ref_type == 'tag' && !cancelled()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: output
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: incoming
+      - name: Verify results and publish tagged builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MATRIX_RESULT: ${{ needs.verify.result }}
+        run: |
+          python3 tools/release.py incoming output/releases || {
+            echo 'Verification or publication failed. See the platform jobs for details.' >> "$GITHUB_STEP_SUMMARY"
+            git -C output add -- releases
+            if ! git -C output diff --cached --quiet -- releases; then
+              mkdir -p diagnostics
+              (cd output && git diff --cached --name-only -z -- releases | xargs -0 cp --parents -t ../diagnostics/)
+              cat output/releases/README.md >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 1
+          }
+          cat output/releases/README.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save failure diagnostics
+        if: failure() && hashFiles('diagnostics/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-report
+          path: diagnostics/
+          overwrite: true
+      - name: Record results
+        if: success() && needs.verify.result == 'success' && hashFiles('output/releases/README.md') != ''
+        working-directory: output
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- releases
+          git diff --cached --quiet && exit 0
+          python3 - <<'PY'
+          import base64, json, os, subprocess
+          from pathlib import Path
+          paths = subprocess.check_output(['git','diff','--cached','--name-only','-z','--','releases']).decode().split('\0')[:-1]
+          additions = []
+          for path in paths:
+              file = Path(path)
+              if file.is_symlink() or not file.resolve().is_relative_to(Path('releases').resolve()):
+                  raise ValueError(path)
+              additions.append(dict(path=path,contents=base64.b64encode(file.read_bytes()).decode()))
+          query = 'mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}'
+          payload = dict(branch=dict(repositoryNameWithOwner=os.environ['GITHUB_REPOSITORY'],branchName='main'),
+                         expectedHeadOid=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                         message=dict(headline=f"ci(release): Record {os.environ['GITHUB_REF_NAME']} results for {os.environ['GITHUB_SHA'][:12]}"),fileChanges=dict(additions=additions))
+          subprocess.run(['gh','api','graphql','--input','-'],check=True,
+                         input=json.dumps(dict(query=query,variables=dict(input=payload))).encode())
+          PY

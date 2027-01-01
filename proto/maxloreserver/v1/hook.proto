@@ -1,0 +1,125 @@
+syntax = "proto3";
+
+package maxloreserver.v1;
+
+// Both calls require the registration bearer token in gRPC metadata.
+service HookService {
+  rpc Discover(DiscoverRequest) returns (DiscoverResponse);
+  rpc GetCommandHooks(CommandRequest) returns (CommandSnapshot);
+  rpc Invoke(InvokeRequest) returns (InvokeResponse);
+}
+
+enum HookPoint {
+  HOOK_POINT_UNSPECIFIED = 0;
+  HOOK_POINT_BRANCH_PUSH = 1;
+  HOOK_POINT_BRANCH_CREATE = 2;
+  HOOK_POINT_BRANCH_DELETE = 3;
+  HOOK_POINT_REPOSITORY_CREATE = 4;
+  HOOK_POINT_OBLITERATE = 5;
+}
+
+enum Phase {
+  PHASE_UNSPECIFIED = 0;
+  PHASE_PRE = 1;
+  PHASE_POST = 2;
+  PHASE_RESPONSE = 3;
+}
+
+enum Decision {
+  DECISION_UNSPECIFIED = 0;
+  DECISION_ALLOW = 1;
+  DECISION_DENY = 2;
+}
+
+message Capability {
+  HookPoint hook_point = 1;
+  Phase phase = 2;
+}
+
+message DiscoverRequest {
+  CommandReport managed = 3;
+  repeated uint32 supported_versions = 1;
+  repeated Capability capabilities = 2;
+}
+
+message DiscoverResponse {
+  CommandTarget managed = 3;
+  uint32 selected_version = 1;
+  // Complete selected subset. An empty selection disables all invocations.
+  repeated Capability capabilities = 2;
+}
+
+message InvokeRequest {
+  uint32 version = 1;
+  HookPoint hook_point = 2;
+  Phase phase = 3;
+  string correlation_id = 4;
+  bytes repository_id = 5;
+  optional string actor = 6;
+  // Post only. Both fields are preserved across delivery attempts.
+  optional string event_id = 7;
+  optional int64 occurred_at_ms = 8;
+  optional bytes branch_id = 9;
+  optional string branch_name = 10;
+  optional bytes requested_revision = 11;
+  // Required in push response, optional in push post.
+  optional bytes final_revision = 12;
+  optional uint64 revision_number = 13;
+  optional bool is_service_account = 14;
+  optional string client_ip = 15;
+  optional string repository_name = 16;
+  optional string default_branch_name = 17;
+  optional bool is_default_branch = 18;
+}
+
+message InvokeResponse {
+  oneof result {
+    PreResult pre = 1;
+    PostResult post = 2;
+    ResponseResult response = 3;
+  }
+}
+
+message PreResult {
+  Decision decision = 1;
+  optional string message = 2;
+}
+
+message PostResult {
+  // Echo the persisted event ID, including for duplicate deliveries.
+  string event_id = 1;
+}
+
+message ResponseResult {
+  string message = 1;
+}
+
+message CommandReport {
+  uint32 protocol = 1;
+  string mls_version = 2;
+  string lore_server_version = 3;
+  string os = 4;
+  string arch = 5;
+  bool enabled = 6;
+  repeated string script_types = 7;
+  repeated uint32 catalogs = 8;
+  string applied_digest = 9;
+  uint32 active_count = 10;
+  string error_code = 11;
+  bool syncing = 12;
+  string os_version = 13;
+}
+message CommandTarget {
+  uint32 protocol = 1;
+  string digest = 2;
+  repeated string incompatible_ids = 3;
+  repeated string blocked_pre = 4;
+}
+message CommandRequest {
+  uint32 protocol = 1;
+  string digest = 2;
+}
+message CommandSnapshot {
+  string digest = 1;
+  bytes manifest = 2;
+}

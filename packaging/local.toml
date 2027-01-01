@@ -1,0 +1,17 @@
+[server.grpc]
+host = "127.0.0.1"
+port = 42337
+
+[server.quic]
+host = "127.0.0.1"
+port = 42337
+
+[server.http]
+host = "127.0.0.1"
+port = 42339
+
+[immutable_store.local]
+path = "data"
+
+[mutable_store.local]
+path = "data"
