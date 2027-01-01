@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "commit": "b3fd744b370ac75a390492a5a0db614801cf5858",
+  "tag": "v0.16.1-maxloreserver.1",
+  "version": "v0.16.1.1",
+  "status": "passed",
+  "assets": [
+    {
+      "target": "linux-amd64",
+      "checks": {
+        "build": "passed",
+        "test": "passed",
+        "package": "passed",
+        "runtime": "passed",
+        "load": "passed",
+        "client": "passed",
+        "push": "passed"
+      },
+      "status": "passed",
+      "evidence": {
+        "requested": "v0.16.1",
+        "selected": "v0.16.0",
+        "reason": "requested asset unavailable",
+        "actual": "v0.16.0",
+        "sha256": "f07340b06324b583e130280a0da0f7e3c3d78ed1b48c944ab10d28b52274eb04",
+        "secure": "passed",
+        "interop": "skipped: missing protoc-gen-go, protoc-gen-go-grpc"
+      },
+      "os": "linux",
+      "arch": "amd64",
+      "name": "maxloreserver-v0.16.1.1-linux-amd64.tar.gz",
+      "sha256": "6f65ac3b0419e2b36a89db414adf925d05c3a43341e9ff4b7263c01dc4cccb30",
+      "size": 27853947,
+      "url": "https://github.com/lorebox/maxloreserver/releases/download/v0.16.1-maxloreserver.1/maxloreserver-v0.16.1.1-linux-amd64.tar.gz"
+    },
+    {
+      "target": "linux-arm64",
+      "checks": {
+        "build": "passed",
+        "test": "passed",
+        "package": "passed",
+        "runtime": "passed",
+        "load": "passed",
+        "client": "passed",
+        "push": "passed"
+      },
+      "status": "passed",
+      "evidence": {
+        "requested": "v0.16.1",
+        "selected": "v0.16.0",
+        "reason": "requested asset unavailable",
+        "actual": "v0.16.0",
+        "sha256": "333584e8da9307a378f2844c4d279cce691c4ef50a4d6a7f20e5f113e69fba4b",
+        "secure": "passed",
+        "interop": "skipped: missing protoc-gen-go, protoc-gen-go-grpc"
+      },
+      "os": "linux",
+      "arch": "arm64",
+      "name": "maxloreserver-v0.16.1.1-linux-arm64.tar.gz",
+      "sha256": "be9cb63d0eca6aa8106cb7629cd0cb77e646b3ae42b1f1a97587d6b265a15b5c",
+      "size": 27647560,
+      "url": "https://github.com/lorebox/maxloreserver/releases/download/v0.16.1-maxloreserver.1/maxloreserver-v0.16.1.1-linux-arm64.tar.gz"
+    },
+    {
+      "target": "darwin-arm64",
+      "checks": {
+        "build": "passed",
+        "test": "passed",
+        "package": "passed",
+        "runtime": "passed",
+        "load": "passed",
+        "client": "passed",
+        "push": "passed"
+      },
+      "status": "passed",
+      "evidence": {
+        "requested": "v0.16.1",
+        "selected": "v0.16.0",
+        "reason": "requested asset unavailable",
+        "actual": "v0.16.0",
+        "sha256": "16cca3833f52fc224d62751e8170676dada90ecc0d04ade1a6e7037a7b49fe50",
+        "secure": "passed",
+        "interop": "skipped: missing go, protoc-gen-go, protoc-gen-go-grpc"
+      },
+      "os": "darwin",
+      "arch": "arm64",
+      "name": "maxloreserver-v0.16.1.1-darwin-arm64.tar.gz",
+      "sha256": "de1622e51385a61e62d00bb133243504298d41b1c1419089443a0e30042a0aae",
+      "size": 24068068,
+      "url": "https://github.com/lorebox/maxloreserver/releases/download/v0.16.1-maxloreserver.1/maxloreserver-v0.16.1.1-darwin-arm64.tar.gz"
+    },
+    {
+      "target": "windows-amd64",
+      "checks": {
+        "build": "passed",
+        "test": "passed",
+        "package": "passed",
+        "runtime": "passed",
+        "load": "passed",
+        "client": "passed",
+        "push": "passed"
+      },
+      "status": "passed",
+      "evidence": {
+        "requested": "v0.16.1",
+        "selected": "v0.16.0",
+        "reason": "requested asset unavailable",
+        "actual": "v0.16.0",
+        "sha256": "ec89e5a9112924f9c0c0add8b68f7121b6d093e6fbe30d778b8ab145b7664324",
+        "secure": "passed",
+        "interop": "skipped: missing protoc-gen-go, protoc-gen-go-grpc"
+      },
+      "os": "windows",
+      "arch": "amd64",
+      "name": "maxloreserver-v0.16.1.1-windows-amd64.zip",
+      "sha256": "27f417ec4adb09f3b58d5f5e994ac8b462ccfeffcb46f8d5ea26d58260dd5b61",
+      "size": 25296840,
+      "url": "https://github.com/lorebox/maxloreserver/releases/download/v0.16.1-maxloreserver.1/maxloreserver-v0.16.1.1-windows-amd64.zip"
+    }
+  ],
+  "runUrl": "https://github.com/lorebox/maxloreserver/actions/runs/53189753224",
+  "verifiedAt": "2027-01-01T20:20:12.508841+00:00",
+  "lore": "v0.16.1",
+  "releaseUrl": "https://github.com/lorebox/maxloreserver/releases/tag/v0.16.1-maxloreserver.1"
+}
