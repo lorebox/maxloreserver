@@ -1,6 +1,6 @@
 # MaxLoreServer
 
-MaxLoreServer runs a Lore repository server with hooks for checking incoming pushes and notifying other systems after a successful write. It builds on Lore Server v0.16.1.
+MaxLoreServer runs a Lore repository server with hooks for checking incoming pushes and notifying other systems after a successful write. It builds on Lore Server.
 
 Connect it to [LoreBox](https://lorebox.org/) to assign scripts to individual servers from the admin console. You can also run it independently and send events directly to your HTTP service.
 
@@ -15,7 +15,7 @@ Connect it to [LoreBox](https://lorebox.org/) to assign scripts to individual se
 
 ## Quick start
 
-Choose an application archive for your OS and CPU from Releases. Substitute the downloaded filename in the examples below.
+Choose an application archive for your OS and CPU from [Releases](https://github.com/lorebox/maxloreserver/releases). Substitute the downloaded filename in the examples below.
 
 Linux AMD64 example (on macOS, use the matching Darwin archive)
 
@@ -41,6 +41,8 @@ The server listens on loopback by default and stores data in `data/`. Edit `loca
 Once the server starts, choose either LoreBox discovery or [HTTP notifications](#http-notifications). Both use the same configuration section.
 
 ## Connect to LoreBox
+
+See the [server registration guide](https://lorebox.org/docs/servers/register/) for the steps in the LoreBox Admin Panel.
 
 ### Register the server
 
@@ -145,7 +147,12 @@ Stop the background process before debugging in the foreground. Back up configur
 
 Install Git, rustup, Python 3.11+, CMake, native build tools and protoc. The repository pins Rust in `rust-toolchain.toml`. The first build needs access to GitHub and crates.io.
 
-Clone your fork and run these commands at the repository root:
+```sh
+git clone https://github.com/lorebox/maxloreserver.git
+cd maxloreserver
+```
+
+Run these commands at the repository root. To contribute, clone your fork in place of the upstream repository.
 
 ```sh
 git switch -c fix-hook-delivery
